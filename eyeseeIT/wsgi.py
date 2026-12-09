@@ -1,5 +1,5 @@
 """
-WSGI config for ICT_DjangoWebApp project.
+WSGI config for eyeseeIT project.
 
 It exposes the WSGI callable as a module-level variable named ``application``.
 
@@ -11,6 +11,6 @@ import os
 
 from django.core.wsgi import get_wsgi_application
 
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'ICT_DjangoWebApp.settings')
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'eyeseeIT.settings')
 
 application = get_wsgi_application()

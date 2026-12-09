@@ -3,8 +3,13 @@ from . import api_views
 
 urlpatterns = [
     path(
-        'students/',
-        api_views.api_student_list,
-        name='api_student_list'
+        "items/",
+        api_views.api_item_list,
+        name="api_item_list",
+    ),
+    path(
+        "items/<int:pk>/claim/",
+        api_views.api_item_claim,
+        name="api_item_claim",
     ),
 ]

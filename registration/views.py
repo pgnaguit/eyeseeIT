@@ -1,81 +1,87 @@
-from django.shortcuts import render, redirect, get_object_or_404
-from .models import Student
-from .forms import StudentForm
+from django.contrib.auth.decorators import login_required
 from django.db.models import Count
+from django.shortcuts import render, redirect, get_object_or_404
+from .models import FoundItem
+from .forms import FoundItemForm
 
 
-def student_create(request):
-    if request.method == 'POST':
-        form = StudentForm(request.POST)
+@login_required
+def item_create(request):
+    if request.method == "POST":
+        form = FoundItemForm(request.POST)
         if form.is_valid():
             form.save()
-            return redirect('student_list')
+            return redirect("item_list")
     else:
-        form = StudentForm()
+        form = FoundItemForm()
     return render(
         request,
-        'registration/student_form.html',
-        {'form': form}
+        "registration/item_form.html",
+        {"form": form},
     )
 
 
-def student_list(request):
-    students = Student.objects.all()
+@login_required
+def item_list(request):
+    items = FoundItem.objects.select_related("category").all()
     return render(
         request,
-        'registration/student_list.html',
-        {'students': students}
+        "registration/item_list.html",
+        {"items": items},
     )
 
 
-def student_update(request, pk):
-    student = get_object_or_404(Student, pk=pk)
-    if request.method == 'POST':
-        form = StudentForm(request.POST, instance=student)
+@login_required
+def item_update(request, pk):
+    item = get_object_or_404(FoundItem, pk=pk)
+    if request.method == "POST":
+        form = FoundItemForm(request.POST, instance=item)
         if form.is_valid():
             form.save()
-            return redirect('student_list')
+            return redirect("item_list")
     else:
-        form = StudentForm(instance=student)
+        form = FoundItemForm(instance=item)
     return render(
         request,
-        'registration/student_form.html',
-        {'form': form, 'student': student}
+        "registration/item_form.html",
+        {"form": form, "item": item},
     )
 
 
-def student_delete(request, pk):
-    student = get_object_or_404(Student, pk=pk)
-    if request.method == 'POST':
-        student.delete()
-        return redirect('student_list')
-    return render(request, 'registration/student_confirm_delete.html', {'student': student})
-
-
-def student_dashboard(request):
-    students = Student.objects.all()
-    total_students = students.count()
-
-    program_summary = (
-        students
-        .values('program')
-        .annotate(total=Count('id'))
-        .order_by('program')
+@login_required
+def item_delete(request, pk):
+    item = get_object_or_404(FoundItem, pk=pk)
+    if request.method == "POST":
+        item.delete()
+        return redirect("item_list")
+    return render(
+        request,
+        "registration/item_confirm_delete.html",
+        {"item": item},
     )
 
-    year_summary = (
-        students
-        .values('year_level')
-        .annotate(total=Count('id'))
-        .order_by('year_level')
+
+@login_required
+def item_dashboard(request):
+    items = FoundItem.objects.select_related("category").all()
+    total_items = items.count()
+    unclaimed_items = items.filter(status=FoundItem.STATUS_UNCLAIMED).count()
+    claimed_items = items.filter(status=FoundItem.STATUS_CLAIMED).count()
+
+    category_summary = (
+        items
+        .values("category__name")
+        .annotate(total=Count("id"))
+        .order_by("category__name")
     )
 
     return render(
         request,
-        'registration/student_dashboard.html',
+        "registration/item_dashboard.html",
         {
-            'total_students': total_students,
-            'program_summary': program_summary,
-            'year_summary': year_summary,
-        }
+            "total_items": total_items,
+            "unclaimed_items": unclaimed_items,
+            "claimed_items": claimed_items,
+            "category_summary": category_summary,
+        },
     )
